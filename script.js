@@ -11,19 +11,43 @@ let service2 = prompt("Какой дополнительный тип услуг
 let servicePrice2 = +prompt("Сколько это будет стоить?");
 
 let rollback = 12;
-let fullPrice = screenPrice + servicePrice1 + servicePrice2;
-let servicePercentPrice = Math.ceil(fullPrice - fullPrice * (rollback / 100))
 
+const showTypeOf = function(variable) {
+    console.log(variable, typeof variable);    
+}
 
-if (fullPrice => 30000) console.log("Даем скидку в 10%")
-    else if (fullPrice => 15000 && fullPrice < 30000) console.log("Даем скидку в 5%")
-else if (fullPrice < 15000 && fullPrice > 0) console.log("Скидка не предусмотрена")
-    else if (fullPrice <= 0) console.log("Что то пошло не так")
+const getRollbackMassage = function(price) {
+    if (price >= 30000) return "Даем скидку в 10%"
+    else if (price >= 15000 && price < 30000) return "Даем скидку в 5%"
+    else if (price < 15000 && price > 0) return "Скидка не предусмотрена"
+    else if (price <= 0) return "Что то пошло не так"
+}
 
-console.log(typeof title, typeof fullPrice, typeof adaptive);
-console.log(screens.length);
+const getAllServicePrices = function() {
+    return servicePrice1 + servicePrice2
+} 
+let allServicePrices = getAllServicePrices()
 
-console.log("Стоимость верстки экранов " + screenPrice + " рублей");
-console.log("Стоимость разработки сайта " + fullPrice + " рублей");
-console.log("Процент отката посреднику за работу " + fullPrice * (rollback / 100) + " рублей");
-console.log("Итоговая стоимость за вычетом отката посреднику " + servicePercentPrice + " рублей");
+function getFullPrice() {
+    return screenPrice + allServicePrices    
+}
+let fullPrice = getFullPrice()
+
+const getTitle = function (str) {
+    return str.trimStart()[0].toUpperCase() + str.trimStart().toLowerCase().slice(1)
+}
+
+const getServicePercentPrices = function() {
+    return Math.ceil(fullPrice - fullPrice * (rollback / 100))  
+}
+let servicePercentPrice = getServicePercentPrices()
+
+showTypeOf(getTitle(title))
+showTypeOf(fullPrice)
+showTypeOf(adaptive)
+
+screens = screens.toLowerCase().split(", ");
+
+console.log(...screens);
+console.log(getRollbackMassage(fullPrice));
+console.log("Итоговая стоимость за вычетом отката посреднику " + getServicePercentPrices() + " рублей");
