@@ -11,6 +11,9 @@ let service2 = prompt("Какой дополнительный тип услуг
 let servicePrice2 = +prompt("Сколько это будет стоить?");
 
 let rollback = 12;
+let allServicePrices
+let fullPrice
+let servicePercentPrice
 
 const showTypeOf = function(variable) {
     console.log(variable, typeof variable);    
@@ -26,12 +29,10 @@ const getRollbackMassage = function(price) {
 const getAllServicePrices = function() {
     return servicePrice1 + servicePrice2
 } 
-let allServicePrices = getAllServicePrices()
 
 function getFullPrice() {
     return screenPrice + allServicePrices    
 }
-let fullPrice = getFullPrice()
 
 const getTitle = function (str) {
     return str.trimStart()[0].toUpperCase() + str.trimStart().toLowerCase().slice(1)
@@ -40,13 +41,16 @@ const getTitle = function (str) {
 const getServicePercentPrices = function() {
     return Math.ceil(fullPrice - fullPrice * (rollback / 100))  
 }
-let servicePercentPrice = getServicePercentPrices()
+
+allServicePrices = getAllServicePrices()
+fullPrice = getFullPrice()
+servicePercentPrice = getServicePercentPrices()
+title = getTitle()
+screens = screens.toLowerCase().split(", ");
 
 showTypeOf(getTitle(title))
 showTypeOf(fullPrice)
 showTypeOf(adaptive)
-
-screens = screens.toLowerCase().split(", ");
 
 console.log(...screens);
 console.log(getRollbackMassage(fullPrice));
