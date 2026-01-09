@@ -20,7 +20,7 @@ const asking = function() {
     screens = prompt("Какие типы экранов нужно разработать?", "Простые, Сложные");
 
     do {
-        screenPrice = +prompt("Сколько будет стоить данная работа?");
+        screenPrice = prompt("Сколько будет стоить данная работа?");
     } while (!isNumber(screenPrice))
 
     adaptive = confirm("Нужен ли адаптив на сайте?");
@@ -38,7 +38,7 @@ const getAllServicePrices = function() {
             service2 = prompt("Какой дополнительный тип услуги нужен?");  
         }       
         do {
-            servicePrice = +prompt("Сколько это будет стоить?");
+            servicePrice = prompt("Сколько это будет стоить?");
         } while (!isNumber(servicePrice))
 
         sum += servicePrice;
