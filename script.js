@@ -19,27 +19,29 @@ const asking = function() {
     title = prompt("Как называется ваш проект?", "Калькулятор верстки");
     screens = prompt("Какие типы экранов нужно разработать?", "Простые, Сложные");
 
-    screenPrice = +prompt("Сколько будет стоить данная работа?");
-
-    while (!isNumber(screenPrice)) {
+    do {
         screenPrice = +prompt("Сколько будет стоить данная работа?");
-    }
+    } while (!isNumber(screenPrice))
 
     adaptive = confirm("Нужен ли адаптив на сайте?");
 }
 
 const getAllServicePrices = function() {
     let sum = 0
+    let servicePrice
 
     for (let i = 0; i < 2; i++) {
 
         if (i === 0) {
             service1 = prompt("Какой дополнительный тип услуги нужен?");
         } else if (i === 1){
-            service2 = prompt("Какой дополнительный тип услуги нужен?");
-        }    
+            service2 = prompt("Какой дополнительный тип услуги нужен?");  
+        }       
+        do {
+            servicePrice = +prompt("Сколько это будет стоить?");
+        } while (!isNumber(servicePrice))
 
-        sum += +prompt("Сколько это будет стоить?");
+        sum += servicePrice;
     }
 
     return sum
