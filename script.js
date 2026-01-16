@@ -2,17 +2,23 @@
 
 const appData = {
     title: '',
-    screens: '',
+    screens: [],
     screenPrice: 0,
     adaptive: true,
     rollback: 12,
     allServicePrices: 0,
     fullPrice: 0,
     servicePercentPrice: 0,
-    service1: '',
-    service2: '',
+    services: {},
 
-    
+    start: function () {
+        this.asking()
+        this.addPrices()
+        this.getFullPrice()
+        this.getServicePercentPrices()
+        this.getTitle(this.title)
+        this.logger()
+    },
     asking: function () {
         this.title = prompt("Как называется ваш проект?", "Калькулятор верстки");
         this.screens = prompt("Какие типы экранов нужно разработать?", "Простые, Сложные");
@@ -21,30 +27,41 @@ const appData = {
             this.screenPrice = prompt("Сколько будет стоить данная работа?");
         } while (!this.isNumber(this.screenPrice))
 
+        for (let i = 0; i < 2; i++) {
+            let name = prompt("Какие типы экранов нужно разработать?", "Простые, Сложные");
+            let price = 0
+
+            do {
+                price = prompt("Сколько будет стоить данная работа?");
+            } while (!this.isNumber(price))
+
+            this.screens.push({id: i, name: name, price: +price})
+        }
+
+        for (let i = 0; i < 2; i++) {
+            let name = `Услуга ${i+1}: ` + prompt("Какой дополнительный тип услуги нужен?");
+            let price = 0
+            
+            do {
+                price = prompt("Сколько это будет стоить?");
+            } while (!this.isNumber(price))
+
+            this.services[name] = +price
+        }
+
         this.adaptive = confirm("Нужен ли адаптив на сайте?");
+    },
+    addPrices: function () {
+        this.screenPrice = this.screens.reduce((sum, screen) => {
+            return sum + screen.price
+        }, 0)
+
+        for (let key in this.services) {
+            this.allServicePrices += this.services[key]
+        }
     },
     isNumber: function (num) {
         return !isNaN(parseFloat(num)) && isFinite(num)
-    },
-    getAllServicePrices: function () {
-        let sum = 0
-        let servicePrice
-
-        for (let i = 0; i < 2; i++) {
-
-            if (i === 0) {
-                this.service1 = prompt("Какой дополнительный тип услуги нужен?");
-            } else if (i === 1) {
-                this.service2 = prompt("Какой дополнительный тип услуги нужен?");
-            }
-            do {
-                servicePrice = prompt("Сколько это будет стоить?");
-            } while (!this.isNumber(servicePrice))
-
-            sum += +servicePrice;
-        }
-
-        return sum
     },
     getRollbackMassage: function (price) {
         if (price >= 30000) return "Даем скидку в 10%"
@@ -53,22 +70,13 @@ const appData = {
         else if (price <= 0) return "Что то пошло не так"
     },
     getFullPrice: function () {
-        return +this.screenPrice + this.allServicePrices
+        this.fullPrice = +this.screenPrice + this.allServicePrices
     },
     getTitle: function (str) {
-        return str.trimStart()[0].toUpperCase() + str.trimStart().toLowerCase().slice(1)
+        this.title = str.trimStart()[0].toUpperCase() + str.trimStart().toLowerCase().slice(1)
     },
     getServicePercentPrices: function () {
-        return Math.ceil(this.fullPrice - this.fullPrice * (this.rollback / 100))
-    },
-    start: function () {
-        this.asking()
-        this.allServicePrices = this.getAllServicePrices()
-        this.fullPrice = this.getFullPrice()
-        this.servicePercentPrice = this.getServicePercentPrices()
-        this.title = this.getTitle(this.title)
-        this.screens = this.screens.toLowerCase().split(", ");
-        this.logger()
+        this.servicePercentPrice = Math.ceil(this.fullPrice - this.fullPrice * (this.rollback / 100))
     },
     logger: function() {
         console.log(this.fullPrice);
@@ -77,6 +85,7 @@ const appData = {
             console.log(el);
             console.log(this[el]);
         }
+        console.log(this.screens);
     }
 }
 
