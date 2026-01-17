@@ -20,16 +20,18 @@ const appData = {
         this.logger()
     },
     asking: function () {
-        this.title = prompt("Как называется ваш проект?", "Калькулятор верстки");
-        this.screens = prompt("Какие типы экранов нужно разработать?", "Простые, Сложные");
-
         do {
-            this.screenPrice = prompt("Сколько будет стоить данная работа?");
-        } while (!this.isNumber(this.screenPrice))
-
+            this.title = prompt("Как называется ваш проект?", "Калькулятор верстки");
+        } while (!this.isString(this.title))
+            
+       
         for (let i = 0; i < 2; i++) {
-            let name = prompt("Какие типы экранов нужно разработать?", "Простые, Сложные");
+            let name
             let price = 0
+            do {
+                name = prompt("Какие типы экранов нужно разработать?", "Простые, Сложные");
+            } while (!this.isString(name))
+                       
 
             do {
                 price = prompt("Сколько будет стоить данная работа?");
@@ -39,9 +41,14 @@ const appData = {
         }
 
         for (let i = 0; i < 2; i++) {
-            let name = `Услуга ${i+1}: ` + prompt("Какой дополнительный тип услуги нужен?");
+            let name
             let price = 0
-            
+
+            do {
+                name = prompt("Какой дополнительный тип услуги нужен?");
+            } while (!this.isString(name))
+            name = `Услуга ${i + 1} `+ name
+                        
             do {
                 price = prompt("Сколько это будет стоить?");
             } while (!this.isNumber(price))
@@ -62,6 +69,10 @@ const appData = {
     },
     isNumber: function (num) {
         return !isNaN(parseFloat(num)) && isFinite(num)
+    },
+
+    isString: function(str) {
+        return isNaN(+str)
     },
     getRollbackMassage: function (price) {
         if (price >= 30000) return "Даем скидку в 10%"
