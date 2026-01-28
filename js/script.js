@@ -19,13 +19,15 @@ const servicePercentPrice = document.getElementsByClassName('total-input')[4]
 
 let allScreens = document.querySelectorAll('.screen')
 
+const element = document.querySelector('.element')
 
 const appData = {
     title: '',
     screens: [],
+    countOfScreens: 0,
     screenPrice: 0,
     adaptive: true,
-    rollback: 12,
+    rollback: 0,
     servicePricesPercent: 0,
     servicePricesNumber: 0,
     fullPrice: 0,
@@ -34,11 +36,48 @@ const appData = {
     servicesNumber: {},
     init: function () {
         this.addTitle()
+
+        this.setStartButtonStyle()
+        this.checkScreens(allScreens)
+
+        rollbackRange.addEventListener('input', appData.changeRollbackValue)
+        element.addEventListener('change', appData.checkScreens)
         startBtn.addEventListener('click', this.start)
         screnBtnAdd.addEventListener('click', this.addScreenBlock)
     },
     addTitle: function () {
         document.title = title.textContent
+    },
+    checkScreens: function () {
+        const select = element.querySelectorAll('select')
+        const input = element.querySelectorAll('input')
+        const allFields = [...select, ...input];
+        let f = 0
+        
+        allFields.forEach(field => {
+            if (!field.value) {
+                f = 1
+            }
+        })
+        if (f == 0) {
+            startBtn.removeAttribute('disabled')
+            startBtn.style.opacity = '100%'
+            startBtn.style.pointerEvents = 'auto'
+        } else {
+            appData.setStartButtonStyle()
+        }
+    },
+    changeRollbackValue: function () {
+        rollbackRangeValue.textContent = rollbackRange.value + '%'
+        appData.rollback = rollbackRange.value
+        appData.addPrices()
+        servicePercentPrice.value = appData.servicePercentPrice
+        
+    },
+    setStartButtonStyle: function () {
+        startBtn.setAttribute('disabled', '')
+        startBtn.style.opacity = '50%'
+        startBtn.style.pointerEvents = 'none'
     },
     start: function () {
         appData.addScreens()
@@ -48,15 +87,22 @@ const appData = {
         // this.getServicePercentPrices()
         // this.logger()
         appData.showResult()
+
     },
     showResult: function () {
         layoutPrice.value = appData.screenPrice
+        screensQnt.value = appData.countOfScreens
         allServicePrices.value = appData.servicePricesNumber + appData.servicePricesPercent
         fullPrice.value = appData.fullPrice
+        servicePercentPrice.value = appData.servicePercentPrice
     },
     addPrices: function () {
         appData.screenPrice = appData.screens.reduce((sum, screen) => {
             return sum + screen.price
+        }, 0)
+
+        appData.countOfScreens = appData.screens.reduce((sum, screen) => {
+            return sum + screen.count
         }, 0)
 
         for (let key in appData.servicesNumber) {
@@ -68,9 +114,10 @@ const appData = {
         }
 
         appData.fullPrice = +appData.screenPrice + appData.servicePricesNumber + appData.servicePricesPercent
+        
+        appData.servicePercentPrice = Math.ceil(appData.fullPrice + appData.fullPrice * (appData.rollback / 100))
     },
     addScreens: function () {
-        allScreens = document.querySelectorAll('.screen')
 
         allScreens.forEach(function (screen, index) {
             const select = screen.querySelector('select')
@@ -80,24 +127,23 @@ const appData = {
             appData.screens.push({
                 id: index,
                 name: selectName,
-                price: +select.value * +input.value
+                price: +select.value * +input.value,
+                count: +input.value
             })
         })
-        console.log(this.screens);
-         
+
     },
-    addServices: function() {
-        otherPercent.forEach(function(item) {
-            const check = item.querySelector('input[type=checkbox]') 
-            const label = item.querySelector('label') 
-            const input = item.querySelector('input[type=text]') 
+    addServices: function () {
+        otherPercent.forEach(function (item) {
+            const check = item.querySelector('input[type=checkbox]')
+            const label = item.querySelector('label')
+            const input = item.querySelector('input[type=text]')
 
             if (check.checked) {
                 appData.servicesPercent[label.textContent] = +input.value
             }
         })
-        console.log(appData.servicesPercent);
-        
+
         otherNumber.forEach(function (item) {
             const check = item.querySelector('input[type=checkbox]')
             const label = item.querySelector('label')
@@ -109,19 +155,14 @@ const appData = {
         })
     },
     addScreenBlock: function () {
-        allScreens = document.querySelectorAll('.screen')
         const cloneScreen = allScreens[0].cloneNode(true)
 
+        cloneScreen.querySelector('input').value = ''
+        appData.setStartButtonStyle()
+
         allScreens[allScreens.length - 1].after(cloneScreen)
-    },
-    getRollbackMassage: function (price) {
-        if (price >= 30000) return "Даем скидку в 10%"
-        else if (price >= 15000 && price < 30000) return "Даем скидку в 5%"
-        else if (price < 15000 && price > 0) return "Скидка не предусмотрена"
-        else if (price <= 0) return "Что то пошло не так"
-    },
-    getServicePercentPrices: function () {
-        this.servicePercentPrice = Math.ceil(this.fullPrice - this.fullPrice * (this.rollback / 100))
+        allScreens = document.querySelectorAll('.screen')
+
     },
     logger: function () {
         console.log(this.fullPrice);
