@@ -19,6 +19,11 @@ const servicePercentPrice = document.getElementsByClassName('total-input')[4]
 
 let allScreens = document.querySelectorAll('.screen')
 
+const cmsVariants = document.querySelector('.hidden-cms-variants')
+const cmsCheckbox = document.querySelector('#cms-open')
+const cmsSelect = document.querySelector('#cms-select')
+const cmsOtherInput = document.querySelector('#cms-other-input')
+const cmsOtherInputBlock = cmsVariants.querySelector('.main-controls__input')
 const element = document.querySelector('.element')
 
 const appData = {
@@ -34,6 +39,7 @@ const appData = {
     servicePercentPrice: 0,
     servicesPercent: {},
     servicesNumber: {},
+    cmsPercent: 0,
     init: function () {
         this.addTitle()
 
@@ -45,9 +51,38 @@ const appData = {
         startBtn.addEventListener('click', this.start)
         resetBtn.addEventListener('click', this.reset)
         screnBtnAdd.addEventListener('click', this.addScreenBlock)
+        cmsCheckbox.addEventListener('click', this.toggleCms)
+        cmsSelect.addEventListener('change', this.catchCmsValue)
     },
     addTitle: function () {
         document.title = title.textContent
+    },
+    toggleCms: function () {
+        if (cmsCheckbox.checked) {
+            cmsVariants.style.display = 'flex'
+        } else {
+            cmsVariants.style.display = 'none'
+            cmsSelect.value = ''
+            cmsOtherInputBlock.style.display = 'none'
+        }
+    },
+    toggleCmsOtherInput: function () {
+        if (cmsOtherInputBlock.style.display = 'none') {
+            cmsOtherInputBlock.style.display = 'block'
+        } else {
+            cmsOtherInputBlock.style.display = 'none'
+        }
+    },
+    catchCmsValue: function () {
+        if (cmsSelect.value == 'other') {
+            appData.toggleCmsOtherInput()
+            cmsOtherInput.addEventListener('change', () => {
+                appData.cmsPercent = +cmsOtherInput.value
+            })
+        } else {
+            cmsOtherInputBlock.style.display = 'none'
+            appData.cmsPercent = +cmsSelect.value
+        }
     },
     checkScreens: function () {
         const select = element.querySelectorAll('select')
@@ -96,7 +131,9 @@ const appData = {
     changeRollbackValue: function () {
         rollbackRangeValue.textContent = rollbackRange.value + '%'
         appData.rollback = rollbackRange.value
-        appData.addPrices()
+        console.log(appData.rollback, appData.fullPrice, appData.servicePricesPercent);
+
+        appData.servicePercentPrice = Math.ceil(appData.fullPrice + appData.fullPrice * (appData.rollback / 100))
         servicePercentPrice.value = appData.servicePercentPrice
 
     },
@@ -122,17 +159,26 @@ const appData = {
         appData.resetServices()
         appData.resetRollbackRange()
         appData.resetResults()
-        
+        appData.resetCms()
+        appData.resetVars()
+
         appData.toggleStartResetBtns()
     },
 
+    resetCms: function () {
+        cmsOtherInputBlock.style.display = 'none'
+        cmsSelect.value = ''
+        cmsCheckbox.checked = false
+        cmsVariants.style.display = 'none'
+    },
+
     resetScreens: function () {
-        [...allScreens].slice(1).forEach(screen => {            
+        [...allScreens].slice(1).forEach(screen => {
             screen.remove()
         })
         appData.toggleAllScreens()
     },
-    
+
     resetServices: function () {
         const checkboxes = document.querySelectorAll('.other-items input[type=checkbox]')
 
@@ -154,6 +200,19 @@ const appData = {
         servicePercentPrice.value = 0
     },
 
+    resetVars: function () {
+        this.screens = []
+        this.countOfScreens = 0
+        this.screenPrice = 0
+        this.rollback = 0
+        this.servicePricesPercent = 0
+        this.servicePricesNumber = 0
+        this.fullPrice = 0
+        this.servicePercentPrice = 0
+        this.servicesPercent = {}
+        this.servicesNumber = {}
+    },
+
     showResult: function () {
         layoutPrice.value = this.screenPrice
         screensQnt.value = this.countOfScreens
@@ -165,11 +224,11 @@ const appData = {
         if (startBtn.style.display === 'none') {
             startBtn.style.display = 'flex'
             resetBtn.style.display = 'none'
-        }else{
+        } else {
             startBtn.style.display = 'none'
             resetBtn.style.display = 'flex'
         }
-        
+
     },
     addPrices: function () {
         this.screenPrice = this.screens.reduce((sum, screen) => {
@@ -184,13 +243,16 @@ const appData = {
             this.servicePricesNumber += this.servicesNumber[key]
         }
 
+        
         for (let key in this.servicesPercent) {
             this.servicePricesPercent += this.screenPrice * (this.servicesPercent[key] / 100)
         }
 
         this.fullPrice = +this.screenPrice + this.servicePricesNumber + this.servicePricesPercent
+        this.fullPrice += this.fullPrice * (this.cmsPercent / 100)
 
         this.servicePercentPrice = Math.ceil(this.fullPrice + this.fullPrice * (this.rollback / 100))
+
     },
     addScreens: function () {
 
